@@ -1,0 +1,25 @@
+meta {
+  name: 13 - Error 404 anotación inexistente
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/annotations/00000000-0000-0000-0000-000000000000
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Error 404 - Anotación no encontrada
+
+  UUID que no existe en la base de datos.
+
+  **Respuesta esperada:** 404 NOT FOUND con code `ANNOTATION.ANNOTATION.NOT_FOUND`
+  y metadata `{ "id": "00000000-0000-0000-0000-000000000000" }`
+}

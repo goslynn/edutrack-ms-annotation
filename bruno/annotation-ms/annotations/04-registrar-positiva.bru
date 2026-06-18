@@ -1,0 +1,45 @@
+meta {
+  name: 04 - Registrar anotación positiva
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/annotations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+body:json {
+  {
+    "studentId": "{{studentId}}",
+    "type": "POSITIVE",
+    "content": "Participación destacada en la clase de hoy",
+    "date": "2026-06-17"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("annotationId", res.body.id);
+  }
+}
+
+docs {
+  # Registrar anotación positiva
+
+  El `teacherId` **no va en el body** — se toma del header `X-User-Id`.
+  `date` es opcional; si se omite se usa la fecha de hoy.
+
+  Una anotación positiva **no publica evento** a Notification.
+
+  **Respuesta esperada:** 201 con el objeto de la anotación (vista Detailed: incluye timestamps de auditoría).
+
+  La variable `annotationId` se guarda automáticamente para los siguientes requests.
+}

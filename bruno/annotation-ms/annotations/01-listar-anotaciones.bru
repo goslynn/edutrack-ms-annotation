@@ -1,0 +1,30 @@
+meta {
+  name: 01 - Listar anotaciones vigentes
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/annotations
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Listar anotaciones vigentes
+
+  Devuelve todas las anotaciones no borradas, ordenadas por fecha descendente.
+
+  **Requiere:** permiso READ sobre `annotation.annotations`
+
+  **Filtros opcionales (query params):**
+  - `studentId` — limita al alumno indicado
+  - `type` — `POSITIVE` o `NEGATIVE`
+
+  **Respuesta esperada:** 200 con array de anotaciones (vista List: sin timestamps de auditoría).
+}

@@ -1,0 +1,22 @@
+meta {
+  name: 14 - Catálogo de resource keys (público)
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{baseUrl}}/meta/resources
+  body: none
+  auth: none
+}
+
+docs {
+  # Catálogo de resource keys
+
+  Endpoint público (sin permiso requerido) que lista las resource keys que
+  este servicio protege con permisos Unix-style.
+
+  Útil para saber qué grants hay que sembrar en Auth para habilitar los endpoints.
+
+  **Respuesta esperada:** 200 con `{ "data": ["annotation.annotations"], "service": "annotation", "count": 1 }`
+}

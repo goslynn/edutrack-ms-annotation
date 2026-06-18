@@ -1,0 +1,32 @@
+meta {
+  name: 07 - Borrado lógico de anotación
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{baseUrl}}/annotations/{{annotationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Borrado lógico de anotación
+
+  Sella `deleted_at` preservando la fila. La anotación deja de aparecer
+  en el listado de vigentes pero sigue recuperable por ID.
+
+  **Requiere:** permiso WRITE sobre `annotation.annotations`
+
+  **Respuesta esperada:**
+  - 204 sin body si se borró correctamente
+  - 404 si el UUID no existe
+  - 409 si la anotación ya estaba borrada (ver request 08)
+
+  Usa la variable `annotationId` guardada por los requests 04 o 05.
+}

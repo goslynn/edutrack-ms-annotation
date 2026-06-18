@@ -1,0 +1,34 @@
+meta {
+  name: 10 - Error 422 tipo de anotación desconocido
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/annotations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+body:json {
+  {
+    "studentId": "{{studentId}}",
+    "type": "NEUTRAL",
+    "content": "Texto con tipo no reconocido"
+  }
+}
+
+docs {
+  # Error 422 - Tipo de anotación desconocido
+
+  El campo `type` tiene un valor que no es `POSITIVE` ni `NEGATIVE`.
+
+  **Respuesta esperada:** 422 UNPROCESSABLE ENTITY con code `ANNOTATION.ANNOTATION.INVALID_TYPE`
+  y metadata `{ "type": "NEUTRAL" }`
+}

@@ -1,0 +1,45 @@
+meta {
+  name: 05 - Registrar anotación negativa (dispara evento)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/annotations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+body:json {
+  {
+    "studentId": "{{studentId}}",
+    "type": "NEGATIVE",
+    "content": "No entregó la tarea por segunda vez consecutiva",
+    "date": "2026-06-17"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setVar("annotationId", res.body.id);
+  }
+}
+
+docs {
+  # Registrar anotación negativa
+
+  Al registrar una anotación NEGATIVE el servicio publica el evento
+  `ANNOTATION_NEGATIVE_REGISTERED` (hoy: log; futuro: RabbitMQ → Notification).
+
+  La publicación del evento es resiliente: si falla no cancela el registro de la anotación.
+
+  **Respuesta esperada:** 201 con el objeto de la anotación.
+
+  La variable `annotationId` se guarda automáticamente para los siguientes requests.
+}

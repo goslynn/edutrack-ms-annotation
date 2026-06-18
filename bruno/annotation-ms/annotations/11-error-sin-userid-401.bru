@@ -1,0 +1,33 @@
+meta {
+  name: 11 - Error 401 sin X-User-Id
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/annotations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Roles: TEACHER
+}
+
+body:json {
+  {
+    "studentId": "{{studentId}}",
+    "type": "POSITIVE",
+    "content": "Texto sin identidad del docente"
+  }
+}
+
+docs {
+  # Error 401 - Sin header X-User-Id
+
+  El header `X-User-Id` está ausente. `RequestContext.requireUserId()` lanza 401
+  porque el docente autor es obligatorio y no puede tomarse del body.
+
+  **Respuesta esperada:** 401 UNAUTHORIZED
+}

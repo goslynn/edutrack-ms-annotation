@@ -1,0 +1,25 @@
+meta {
+  name: 02 - Listar anotaciones filtradas por alumno
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/annotations?studentId={{studentId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Listar anotaciones filtradas por alumno
+
+  Mismo endpoint que el listado general pero restringido a un alumno concreto.
+  Combina con `&type=NEGATIVE` para ver solo las faltas de un alumno.
+
+  **Respuesta esperada:** 200 con array (puede ser vacío si no hay anotaciones vigentes para ese alumno).
+}

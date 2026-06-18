@@ -1,0 +1,30 @@
+meta {
+  name: 06 - Obtener anotación por ID
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/annotations/{{annotationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Obtener anotación por ID
+
+  Devuelve una anotación por su UUID, incluyendo las borradas lógicamente.
+
+  **Requiere:** permiso READ sobre `annotation.annotations`
+
+  **Respuesta esperada:**
+  - 200 con el objeto (vista Detailed: incluye `createdAt`, `updatedAt`, `deletedAt`)
+  - 404 si el UUID no existe
+
+  Usa la variable `annotationId` guardada por los requests 04 o 05.
+}

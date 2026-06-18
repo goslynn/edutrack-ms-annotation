@@ -1,0 +1,24 @@
+meta {
+  name: 08 - Error 409 borrar anotación ya borrada
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/annotations/{{annotationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+docs {
+  # Error 409 - Borrar anotación ya borrada
+
+  Ejecutar después del request 07 (que ya selló `deleted_at`).
+
+  **Respuesta esperada:** 409 CONFLICT con code `ANNOTATION.ANNOTATION.ALREADY_DELETED`
+}

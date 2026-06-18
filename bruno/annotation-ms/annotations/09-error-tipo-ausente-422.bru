@@ -1,0 +1,34 @@
+meta {
+  name: 09 - Error 422 sin tipo de anotación
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/annotations
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-User-Id: {{teacherId}}
+  X-User-Roles: TEACHER
+}
+
+body:json {
+  {
+    "studentId": "{{studentId}}",
+    "content": "Texto sin indicar el tipo"
+  }
+}
+
+docs {
+  # Error 422 - Anotación sin tipo
+
+  El campo `type` está ausente. La spec (BE-ANN-001) exige 422 (no 400)
+  para este caso porque es una invariante de dominio, no un fallo de validación
+  de Bean Validation.
+
+  **Respuesta esperada:** 422 UNPROCESSABLE ENTITY con code `ANNOTATION.ANNOTATION.MISSING_TYPE`
+}
