@@ -1,17 +1,21 @@
 package cl.duocuc.edutrack.ms.annotation.service;
 
+import io.quarkus.arc.DefaultBean;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.jboss.logging.Logger;
 
 /**
- * Implementacion por defecto de {@link AnnotationEventPublisher}: <b>stub de log</b>.
- * Escribe cada evento al log mientras el broker RabbitMQ real y sus consumidores
- * (Notification) estan pendientes (ver spec {@code async-events}).
+ * <b>Fallback</b> de {@link AnnotationEventPublisher}: stub de log. Solo se activa si no
+ * hay otra implementacion del contrato ({@code @DefaultBean}); en la app real gana
+ * {@link NotificationClientAnnotationEventPublisher}, que si entrega a Notification. Se
+ * conserva como referencia/red de seguridad para escenarios sin el client (p. ej. tests
+ * de integracion sin Notification levantado).
  *
  * <p>Cumple el contrato de resiliencia: captura cualquier excepcion de "transporte"
  * (aqui, del logging) y la degrada a un {@code WARN}, de modo que la publicacion nunca
  * tumbe el registro de la anotacion que la disparo.</p>
  */
+@DefaultBean
 @ApplicationScoped
 public class LoggingAnnotationEventPublisher implements AnnotationEventPublisher {
 

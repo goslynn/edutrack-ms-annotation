@@ -43,7 +43,7 @@ Spec fuente: `../openspec/specs/planned-services/spec.md` (+ `async-events`,
 | `model.entity` | `Annotation` (Panache active record, hereda `AuditableEntity` de commons), enum `AnnotationType`. |
 | `model.dto` | `AnnotationRequest/Response`. Max 2 DTOs por recurso; granularidad con `@JsonView`; factory `fromEntity`. |
 | `repository` | `AnnotationRepository` (`PanacheRepositoryBase`) con la query vigente filtrada. |
-| `service` | `AnnotationService`, `AnnotationEventPublisher` (+ stub `LoggingAnnotationEventPublisher`), record `AnnotationEvent`. |
+| `service` | `AnnotationService`, `AnnotationEventPublisher` (default `NotificationClientAnnotationEventPublisher` via commons `NotificationClient`; fallback `@DefaultBean` `LoggingAnnotationEventPublisher`), record `AnnotationEvent`. |
 | `resource` | `AnnotationResource` (`/annotations`). |
 | `security` | `AnnotationResourceId` (resource key `annotation.annotations`). |
 
@@ -57,9 +57,15 @@ Spec fuente: `../openspec/specs/planned-services/spec.md` (+ `async-events`,
 - **Regla de negocio en el enum** (`AnnotationType`): `notifiesGuardian()` encapsula
   "una anotacion negativa notifica al apoderado" (`BE-ANN-002`). El servicio publica el
   evento cuando ese metodo es `true`, sin re-comparar el enum en condicionales.
-- **Strategy/Adapter** (`AnnotationEventPublisher`): hoy stub de log; cuando entre
-  RabbitMQ se sustituye la implementacion sin tocar el servicio. La publicacion es
-  resiliente (no tumba el registro de la anotacion).
+- **Strategy/Adapter** (`AnnotationEventPublisher`): el default
+  `NotificationClientAnnotationEventPublisher` **resuelve el/los apoderado(s) del alumno
+  consultando Student** (`StudentClient` de commons ⇒ `GET /student/students/{id}/guardians`)
+  y encola en Notification (`NotificationClient`) un `EMAIL_HTML` (plantilla
+  `negative-annotation`) por apoderado con email, ya con la direccion en `payload.email` y
+  `recipientId=apoderado`; el stub de log queda como fallback `@DefaultBean`. La consulta
+  reenvia la identidad del usuario original (`IdentityHeadersFactory`) ⇒ requiere `READ`
+  sobre `student.guardians`. Cuando entre RabbitMQ se sustituye la implementacion sin tocar
+  el servicio. La publicacion es resiliente (no tumba el registro de la anotacion).
 - **Factory Method** (`AnnotationEvent.negativeRegistered`, `AnnotationResponse.fromEntity`):
   el ensamble del evento/DTO vive en su tipo, no en los call sites.
 - **Sin maquina de estados**: a diferencia de Student (`ACTIVE/TRANSFERRED/DELETED`), una
@@ -84,7 +90,16 @@ Spec fuente: `../openspec/specs/planned-services/spec.md` (+ `async-events`,
 
 ## Pendientes conocidos
 
-- Broker RabbitMQ real + consumidor en Notification (hoy `AnnotationEventPublisher` es
-  stub de log).
+- Broker RabbitMQ real: hoy la anotacion negativa resuelve el apoderado en Student y se
+  entrega **sincrona** via `NotificationClient` (commons); un publisher de broker lo
+  reemplazaria sin tocar `AnnotationService`.
+- **Interino (v1):** la consulta de apoderados a Student reenvia la identidad del docente,
+  asi que ese actor necesita `READ` sobre `student.guardians` o el lookup da `403` (→ WARN,
+  sin aviso). Es deuda conocida: usar la identidad del humano para leer PII es sobre-privilegio.
+- **(v2) Mover la resolucion del destinatario a Notification bajo una identidad de servicio**
+  (rol `SYSTEM`/`SVC_NOTIFICATION` con `READ` acotado a `student.guardians`): Annotation dejaria
+  de tocar datos de apoderado y publicaria solo el recipient logico. Es el destino natural con
+  RabbitMQ (el consumidor no tiene identidad de usuario). Detalle y justificacion en los
+  pendientes de `../notification/CLAUDE.md`.
 - Seed del grant (`annotation.annotations`) en Auth.
 - Despliegue: app `edutrack-annotation` en Fly.io y entrada en `docker-compose` local.
